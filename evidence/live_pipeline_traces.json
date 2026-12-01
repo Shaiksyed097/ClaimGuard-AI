@@ -1,0 +1,441 @@
+{
+  "claims_sample": [
+    {
+      "claim_code": "CLM-C42F7652",
+      "final_status": "APPROVED",
+      "merchant_name": null,
+      "category": null,
+      "claimed_amount": null,
+      "primary_model": null,
+      "verifier_model": null,
+      "agreement_score": null,
+      "decision_reason": "Human decision (manager1): Verified supporting receipt."
+    },
+    {
+      "claim_code": "CLM-254BF9D7",
+      "final_status": "REJECTED",
+      "merchant_name": "IndiGo Airlines",
+      "category": "TRAVEL",
+      "claimed_amount": 6510.0,
+      "primary_model": "gemini:gemini-3-flash-preview",
+      "verifier_model": "groq:openai/gpt-oss-20b",
+      "agreement_score": 1.0,
+      "decision_reason": "Rejected duplicate expense submission matching existing claim CLM-A91FF01F."
+    },
+    {
+      "claim_code": "CLM-A91FF01F",
+      "final_status": "HUMAN_REVIEW",
+      "merchant_name": null,
+      "category": null,
+      "claimed_amount": null,
+      "primary_model": null,
+      "verifier_model": null,
+      "agreement_score": null,
+      "decision_reason": "Independent verifier unavailable (Stage 'VERIFICATION' failed after exhausting all schema retries and fallback providers.); escalated to human review."
+    },
+    {
+      "claim_code": "CLM-A7477455",
+      "final_status": "FAILED_VALIDATION",
+      "merchant_name": null,
+      "category": null,
+      "claimed_amount": null,
+      "primary_model": null,
+      "verifier_model": null,
+      "agreement_score": null,
+      "decision_reason": "Stage 'EXTRACTION' failed after exhausting all schema retries and fallback providers."
+    },
+    {
+      "claim_code": "CLM-73784C2B",
+      "final_status": "FAILED_VALIDATION",
+      "merchant_name": null,
+      "category": null,
+      "claimed_amount": null,
+      "primary_model": null,
+      "verifier_model": null,
+      "agreement_score": null,
+      "decision_reason": "Stage 'EXTRACTION' failed after exhausting all schema retries and fallback providers."
+    },
+    {
+      "claim_code": "CLM-9BD68F52",
+      "final_status": "FAILED_VALIDATION",
+      "merchant_name": null,
+      "category": null,
+      "claimed_amount": null,
+      "primary_model": null,
+      "verifier_model": null,
+      "agreement_score": null,
+      "decision_reason": "Stage 'EXTRACTION' failed after exhausting all schema retries and fallback providers."
+    },
+    {
+      "claim_code": "CLM-425115AF",
+      "final_status": "FAILED_VALIDATION",
+      "merchant_name": null,
+      "category": null,
+      "claimed_amount": null,
+      "primary_model": null,
+      "verifier_model": null,
+      "agreement_score": null,
+      "decision_reason": "Stage 'EXTRACTION' failed after exhausting all schema retries and fallback providers."
+    },
+    {
+      "claim_code": "CLM-29E44C94",
+      "final_status": "FAILED_VALIDATION",
+      "merchant_name": null,
+      "category": null,
+      "claimed_amount": null,
+      "primary_model": null,
+      "verifier_model": null,
+      "agreement_score": null,
+      "decision_reason": "Stage 'EXTRACTION' failed after exhausting all schema retries and fallback providers."
+    },
+    {
+      "claim_code": "CLM-D0B14B44",
+      "final_status": "FAILED_VALIDATION",
+      "merchant_name": null,
+      "category": null,
+      "claimed_amount": null,
+      "primary_model": null,
+      "verifier_model": null,
+      "agreement_score": null,
+      "decision_reason": "Stage 'EXTRACTION' failed after exhausting all schema retries and fallback providers."
+    },
+    {
+      "claim_code": "CLM-C6DBF115",
+      "final_status": "FAILED_VALIDATION",
+      "merchant_name": null,
+      "category": null,
+      "claimed_amount": null,
+      "primary_model": null,
+      "verifier_model": null,
+      "agreement_score": null,
+      "decision_reason": "Stage 'EXTRACTION' failed after exhausting all schema retries and fallback providers."
+    },
+    {
+      "claim_code": "CLM-2E93F7A1",
+      "final_status": "FAILED_VALIDATION",
+      "merchant_name": null,
+      "category": null,
+      "claimed_amount": null,
+      "primary_model": null,
+      "verifier_model": null,
+      "agreement_score": null,
+      "decision_reason": "Stage 'EXTRACTION' failed after exhausting all schema retries and fallback providers."
+    },
+    {
+      "claim_code": "CLM-87CA1C95",
+      "final_status": "FAILED_VALIDATION",
+      "merchant_name": null,
+      "category": null,
+      "claimed_amount": null,
+      "primary_model": null,
+      "verifier_model": null,
+      "agreement_score": null,
+      "decision_reason": "Stage 'EXTRACTION' failed after exhausting all schema retries and fallback providers."
+    },
+    {
+      "claim_code": "CLM-74164F72",
+      "final_status": "FAILED_VALIDATION",
+      "merchant_name": null,
+      "category": null,
+      "claimed_amount": null,
+      "primary_model": null,
+      "verifier_model": null,
+      "agreement_score": null,
+      "decision_reason": "Stage 'EXTRACTION' failed after exhausting all schema retries and fallback providers."
+    },
+    {
+      "claim_code": "CLM-ED0E76D6",
+      "final_status": "FAILED_VALIDATION",
+      "merchant_name": null,
+      "category": null,
+      "claimed_amount": null,
+      "primary_model": null,
+      "verifier_model": null,
+      "agreement_score": null,
+      "decision_reason": "Stage 'EXTRACTION' failed after exhausting all schema retries and fallback providers."
+    },
+    {
+      "claim_code": "CLM-BC459653",
+      "final_status": "FAILED_VALIDATION",
+      "merchant_name": null,
+      "category": null,
+      "claimed_amount": null,
+      "primary_model": null,
+      "verifier_model": null,
+      "agreement_score": null,
+      "decision_reason": "Stage 'EXTRACTION' failed after exhausting all schema retries and fallback providers."
+    }
+  ],
+  "recent_audit_logs": [
+    {
+      "id": 197,
+      "claim_id": 26,
+      "stage": "HUMAN_OVERRIDE",
+      "provider": null,
+      "model_name": null,
+      "status": "REJECTED",
+      "details": "{\"reviewer\": \"manager1\", \"comment\": \"Verified supporting receipt.\"}"
+    },
+    {
+      "id": 196,
+      "claim_id": 23,
+      "stage": "HUMAN_OVERRIDE",
+      "provider": null,
+      "model_name": null,
+      "status": "APPROVED",
+      "details": "{\"reviewer\": \"manager1\", \"comment\": \"Verified supporting receipt.\"}"
+    },
+    {
+      "id": 195,
+      "claim_id": 50,
+      "stage": "HUMAN_OVERRIDE",
+      "provider": null,
+      "model_name": null,
+      "status": "APPROVED",
+      "details": "{\"reviewer\": \"manager1\", \"comment\": \"Verified supporting receipt.\"}"
+    },
+    {
+      "id": 194,
+      "claim_id": 50,
+      "stage": "EXTRACTION",
+      "provider": "groq",
+      "model_name": "openai/gpt-oss-20b",
+      "status": "SUCCESS",
+      "details": "{\"attempt\": 1, \"input_tokens\": 2051, \"output_tokens\": 1062}"
+    },
+    {
+      "id": 193,
+      "claim_id": 50,
+      "stage": "EXTRACTION",
+      "provider": "gemini",
+      "model_name": "gemini-3-flash-preview",
+      "status": "RETRY",
+      "details": "{\"attempt\": 3, \"reason\": \"Schema/JSON validation failed: Unterminated string starting at: line 4 column 21 (char 92)\"}"
+    },
+    {
+      "id": 192,
+      "claim_id": 50,
+      "stage": "EXTRACTION",
+      "provider": "gemini",
+      "model_name": "gemini-3-flash-preview",
+      "status": "RETRY",
+      "details": "{\"attempt\": 2, \"reason\": \"Schema/JSON validation failed: Expecting value: line 4 column 20 (char 91)\"}"
+    },
+    {
+      "id": 191,
+      "claim_id": 50,
+      "stage": "EXTRACTION",
+      "provider": "gemini",
+      "model_name": "gemini-3-flash-preview",
+      "status": "RETRY",
+      "details": "{\"attempt\": 1, \"reason\": \"Schema/JSON validation failed: Unterminated string starting at: line 4 column 21 (char 92)\"}"
+    },
+    {
+      "id": 190,
+      "claim_id": 50,
+      "stage": "MODEL_ROUTER",
+      "provider": "gemini",
+      "model_name": "gemini-3-flash-preview",
+      "status": "SUCCESS",
+      "details": "{\"rationale\": \"Standard extraction task: routed to Gemini 2.5 Flash primary tier.\", \"verifier\": \"groq:openai/gpt-oss-20b\", \"fallbacks\": [\"groq:openai/gpt-oss-20b\", \"openrouter:mistralai/mistral-small-3.1-24b-instruct:free\", \"ollama:llama3.2\"]}"
+    },
+    {
+      "id": 189,
+      "claim_id": 50,
+      "stage": "PREPROCESS",
+      "provider": null,
+      "model_name": null,
+      "status": "SUCCESS",
+      "details": "{\"estimated_tokens\": 70, \"was_chunked\": false, \"chunk_count\": 1, \"injection_flags\": []}"
+    },
+    {
+      "id": 188,
+      "claim_id": 49,
+      "stage": "FINAL_DECISION",
+      "provider": null,
+      "model_name": null,
+      "status": "REJECTED",
+      "details": "{\"ai_recommendation\": \"APPROVE\", \"final_status\": \"REJECTED\", \"violations\": [\"DUPLICATE_CLAIM: Identical receipt already submitted under CLM-A91FF01F (HUMAN_REVIEW).\"], \"reason\": \"Rejected duplicate expense submission matching existing claim CLM-A91FF01F.\"}"
+    },
+    {
+      "id": 187,
+      "claim_id": 49,
+      "stage": "CROSS_MODEL_CHECK",
+      "provider": "gemini vs groq",
+      "model_name": "gemini-3-flash-preview | openai/gpt-oss-20b",
+      "status": "AGREED",
+      "details": "{\"agreement_score\": 1.0, \"disagreements\": []}"
+    },
+    {
+      "id": 186,
+      "claim_id": 49,
+      "stage": "VERIFICATION",
+      "provider": "groq",
+      "model_name": "openai/gpt-oss-20b",
+      "status": "SUCCESS",
+      "details": "{\"attempt\": 1, \"input_tokens\": 1817, \"output_tokens\": 720}"
+    },
+    {
+      "id": 185,
+      "claim_id": 49,
+      "stage": "EXTRACTION",
+      "provider": "gemini",
+      "model_name": "gemini-3-flash-preview",
+      "status": "SUCCESS",
+      "details": "{\"attempt\": 1, \"input_tokens\": 2248, \"output_tokens\": 357}"
+    },
+    {
+      "id": 184,
+      "claim_id": 49,
+      "stage": "MODEL_ROUTER",
+      "provider": "gemini",
+      "model_name": "gemini-3-flash-preview",
+      "status": "SUCCESS",
+      "details": "{\"rationale\": \"Standard extraction task: routed to Gemini 2.5 Flash primary tier.\", \"verifier\": \"groq:openai/gpt-oss-20b\", \"fallbacks\": [\"groq:openai/gpt-oss-20b\", \"openrouter:mistralai/mistral-small-3.1-24b-instruct:free\", \"ollama:llama3.2\"]}"
+    },
+    {
+      "id": 183,
+      "claim_id": 49,
+      "stage": "PREPROCESS",
+      "provider": null,
+      "model_name": null,
+      "status": "SUCCESS",
+      "details": "{\"estimated_tokens\": 70, \"was_chunked\": false, \"chunk_count\": 1, \"injection_flags\": []}"
+    },
+    {
+      "id": 182,
+      "claim_id": 48,
+      "stage": "EXTRACTION",
+      "provider": "groq",
+      "model_name": "openai/gpt-oss-20b",
+      "status": "SUCCESS",
+      "details": "{\"attempt\": 1, \"input_tokens\": 2051, \"output_tokens\": 1016}"
+    },
+    {
+      "id": 181,
+      "claim_id": 48,
+      "stage": "EXTRACTION",
+      "provider": "gemini",
+      "model_name": "gemini-3-flash-preview",
+      "status": "RETRY",
+      "details": "{\"attempt\": 3, \"reason\": \"Schema/JSON validation failed: Unterminated string starting at: line 4 column 21 (char 92)\"}"
+    },
+    {
+      "id": 180,
+      "claim_id": 48,
+      "stage": "EXTRACTION",
+      "provider": "gemini",
+      "model_name": "gemini-3-flash-preview",
+      "status": "RETRY",
+      "details": "{\"attempt\": 2, \"reason\": \"Schema/JSON validation failed: Unterminated string starting at: line 4 column 21 (char 92)\"}"
+    },
+    {
+      "id": 179,
+      "claim_id": 48,
+      "stage": "EXTRACTION",
+      "provider": "gemini",
+      "model_name": "gemini-3-flash-preview",
+      "status": "RETRY",
+      "details": "{\"attempt\": 1, \"reason\": \"Schema/JSON validation failed: Unterminated string starting at: line 4 column 21 (char 92)\"}"
+    },
+    {
+      "id": 178,
+      "claim_id": 48,
+      "stage": "MODEL_ROUTER",
+      "provider": "gemini",
+      "model_name": "gemini-3-flash-preview",
+      "status": "SUCCESS",
+      "details": "{\"rationale\": \"Standard extraction task: routed to Gemini 2.5 Flash primary tier.\", \"verifier\": \"groq:openai/gpt-oss-20b\", \"fallbacks\": [\"groq:openai/gpt-oss-20b\", \"openrouter:mistralai/mistral-small-3.1-24b-instruct:free\", \"ollama:llama3.2\"]}"
+    },
+    {
+      "id": 177,
+      "claim_id": 48,
+      "stage": "PREPROCESS",
+      "provider": null,
+      "model_name": null,
+      "status": "SUCCESS",
+      "details": "{\"estimated_tokens\": 70, \"was_chunked\": false, \"chunk_count\": 1, \"injection_flags\": []}"
+    },
+    {
+      "id": 176,
+      "claim_id": 47,
+      "stage": "EXTRACTION",
+      "provider": null,
+      "model_name": null,
+      "status": "ERROR",
+      "details": "{\"error\": \"Stage 'EXTRACTION' failed after exhausting all schema retries and fallback providers.\"}"
+    },
+    {
+      "id": 175,
+      "claim_id": 47,
+      "stage": "MODEL_ROUTER",
+      "provider": "gemini",
+      "model_name": "gemini-2.5-flash",
+      "status": "SUCCESS",
+      "details": "{\"rationale\": \"Standard extraction task: routed to Gemini 2.5 Flash primary tier.\", \"verifier\": \"groq:llama-3.3-70b-versatile\", \"fallbacks\": [\"groq:llama-3.3-70b-versatile\", \"openrouter:mistralai/mistral-small-3.1-24b-instruct:free\", \"ollama:llama3.2\"]}"
+    },
+    {
+      "id": 174,
+      "claim_id": 47,
+      "stage": "PREPROCESS",
+      "provider": null,
+      "model_name": null,
+      "status": "SUCCESS",
+      "details": "{\"estimated_tokens\": 70, \"was_chunked\": false, \"chunk_count\": 1, \"injection_flags\": []}"
+    },
+    {
+      "id": 173,
+      "claim_id": 13,
+      "stage": "HUMAN_OVERRIDE",
+      "provider": null,
+      "model_name": null,
+      "status": "REJECTED",
+      "details": "{\"reviewer\": \"manager1\", \"comment\": \"Verified supporting receipt.\"}"
+    },
+    {
+      "id": 172,
+      "claim_id": 22,
+      "stage": "HUMAN_OVERRIDE",
+      "provider": null,
+      "model_name": null,
+      "status": "APPROVED",
+      "details": "{\"reviewer\": \"manager1\", \"comment\": \"Verified supporting receipt.\"}"
+    },
+    {
+      "id": 171,
+      "claim_id": 10,
+      "stage": "HUMAN_OVERRIDE",
+      "provider": null,
+      "model_name": null,
+      "status": "REJECTED",
+      "details": "{\"reviewer\": \"manager1\", \"comment\": \"Verified supporting receipt.\"}"
+    },
+    {
+      "id": 170,
+      "claim_id": 7,
+      "stage": "HUMAN_OVERRIDE",
+      "provider": null,
+      "model_name": null,
+      "status": "REJECTED",
+      "details": "{\"reviewer\": \"manager1\", \"comment\": \"Verified supporting receipt.\"}"
+    },
+    {
+      "id": 169,
+      "claim_id": 46,
+      "stage": "EXTRACTION",
+      "provider": null,
+      "model_name": null,
+      "status": "ERROR",
+      "details": "{\"error\": \"Stage 'EXTRACTION' failed after exhausting all schema retries and fallback providers.\"}"
+    },
+    {
+      "id": 168,
+      "claim_id": 46,
+      "stage": "MODEL_ROUTER",
+      "provider": "gemini",
+      "model_name": "gemini-2.5-flash",
+      "status": "SUCCESS",
+      "details": "{\"rationale\": \"Standard extraction task: routed to Gemini 2.5 Flash primary tier.\", \"verifier\": \"groq:llama-3.3-70b-versatile\", \"fallbacks\": [\"groq:llama-3.3-70b-versatile\", \"openrouter:mistralai/mistral-small-3.1-24b-instruct:free\", \"ollama:llama3.2\"]}"
+    }
+  ]
+}
