@@ -27,6 +27,34 @@ class LineItemSchema(BaseModel):
     line_total: float = Field(..., ge=0)
 
 
+class PartialClaimSchema(BaseModel):
+    """Partial facts extracted from one receipt chunk."""
+
+    merchant_name: Optional[str] = None
+    expense_date: Optional[str] = None
+    invoice_number: Optional[str] = None
+    category: AllowedCategory = "UNKNOWN"
+    currency: Optional[str] = Field(default=None, min_length=3, max_length=5)
+
+    subtotal_amount: Optional[float] = Field(default=None, ge=0)
+    tax_amount: Optional[float] = Field(default=None, ge=0)
+    total_amount: Optional[float] = Field(default=None, ge=0)
+
+    line_items: List[LineItemSchema] = Field(default_factory=list)
+
+    internal_contradictions: List[str] = Field(default_factory=list)
+    unverified_claims: List[str] = Field(default_factory=list)
+
+    prompt_injection_detected: bool = False
+    injection_evidence: Optional[str] = None
+
+    confidence_score: float = Field(default=0.75, ge=0.0, le=1.0)
+    reasoning_summary: str = Field(
+        default="Partial chunk extraction.",
+        min_length=5,
+        max_length=600,
+    )
+
 class ExtractedClaimSchema(BaseModel):
     """Strict structured contract enforced on ALL LLM extraction & verification outputs."""
 
@@ -46,7 +74,7 @@ class ExtractedClaimSchema(BaseModel):
         default="UNKNOWN",
         description="Normalized expense category.",
     )
-    currency: str = Field(default="INR", min_length=3, max_length=5)
+    currency: Optional[str] = Field(default=None, min_length=3, max_length=5)
     subtotal_amount: Optional[float] = Field(default=None, ge=0)
     tax_amount: Optional[float] = Field(default=None, ge=0)
     total_amount: Optional[float] = Field(
@@ -99,9 +127,20 @@ class ExtractedClaimSchema(BaseModel):
         if data.get("prompt_injection_detected") is None:
             data["prompt_injection_detected"] = False
 
-        # Normalize currency symbol/code
-        cur = str(data.get("currency") or "INR").strip().upper()
-        data["currency"] = "INR" if cur in ("₹", "RS", "RS.", "INR") else cur[:5]
+         # Normalize currency symbol/code without assuming a missing currency is INR
+        raw_currency = data.get("currency")
+
+        if raw_currency is None:
+            data["currency"] = None
+        else:
+            cur = str(raw_currency).strip().upper()
+
+            if not cur:
+                data["currency"] = None
+            elif cur in ("₹", "RS", "RS.", "INR"):
+                data["currency"] = "INR"
+            else:
+                data["currency"] = cur[:5]
 
         # Normalize category enum safely to AllowedCategory
         valid_cats = {
@@ -146,7 +185,9 @@ class ExtractedClaimSchema(BaseModel):
 
     @field_validator("currency")
     @classmethod
-    def uppercase_currency(cls, v: str) -> str:
+    def uppercase_currency(cls, v: Optional[str]) -> Optional[str]:
+        if v is None or not v.strip():
+            return None
         return v.strip().upper()
 
 
@@ -181,7 +222,7 @@ class ClaimResponse(BaseModel):
     merchant_name: Optional[str]
     expense_date: Optional[str]
     category: Optional[str]
-    currency: str
+    currency: Optional[str] = None
     claimed_amount: Optional[float]
     primary_model: Optional[str]
     verifier_model: Optional[str]

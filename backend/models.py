@@ -51,7 +51,7 @@ class ExpenseClaim(Base):
     merchant_name = Column(String(160), nullable=True)
     expense_date = Column(String(32), nullable=True)
     category = Column(String(50), nullable=True)
-    currency = Column(String(10), default="INR")
+    currency = Column(String(10), nullable=True)
     claimed_amount = Column(Float, nullable=True)
     tax_amount = Column(Float, nullable=True)
     invoice_number = Column(String(80), nullable=True)

@@ -37,14 +37,32 @@ def login_user(username: str, password: str):
 st.title("🛡️ ClaimGuard AI")
 st.subheader("Multi-Model Intelligent Expense Verification & Policy Compliance System")
 
+
+APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
+IS_PRODUCTION = APP_ENV == "production"
+
 with st.sidebar:
     st.markdown("### Backend Connection")
-    st.session_state.backend_url = st.text_input("FastAPI URL", value=st.session_state.backend_url)
+
+    if not IS_PRODUCTION:
+        st.session_state.backend_url = st.text_input(
+            "FastAPI URL",
+            value=st.session_state.backend_url,
+        )
+
     try:
-        health = requests.get(f"{st.session_state.backend_url}/health", timeout=3).json()
-        st.success(f"Online | Providers: {', '.join(health.get('configured_providers', [])) or 'None yet'}")
+        health = requests.get(
+            f"{st.session_state.backend_url}/health",
+            timeout=3,
+        ).json()
+
+        st.success(
+            f"Online | Providers: "
+            f"{', '.join(health.get('configured_providers', [])) or 'None yet'}"
+        )
     except Exception:
-        st.error("Backend offline — start uvicorn on port 8000")
+        st.error("Backend offline — check the configured FastAPI URL")
+
 
     if st.session_state.user:
         u = st.session_state.user
@@ -56,24 +74,30 @@ with st.sidebar:
             st.session_state.user = None
             st.rerun()
 
-if not st.session_state.token:
-    col1, col2 = st.columns([1.1, 1])
-    with col1:
-        st.markdown("#### Sign In")
-        with st.form("login_form"):
-            uname = st.text_input("Username", value="employee1")
-            pwd = st.text_input("Password", type="password", value="pass123")
-            submitted = st.form_submit_button("Sign In", use_container_width=True)
-            if submitted:
-                login_user(uname, pwd)
 
-    with col2:
-        st.markdown("#### Pre-Seeded Role Accounts")
-        st.info(
-            "**Employee:** `employee1` / `pass123` (Submit text/PDF claims)\n\n"
-            "**Manager:** `manager1` / `pass123` (Review disagreements & high-value claims)\n\n"
-            "**Admin:** `admin1` / `pass123` (FinOps budgets, token analytics & audit trail)"
+if not st.session_state.token:
+    st.markdown("#### Sign In")
+
+    with st.form("login_form"):
+        uname = st.text_input("Username")
+        pwd = st.text_input("Password", type="password")
+        submitted = st.form_submit_button(
+            "Sign In",
+            use_container_width=True,
         )
+
+        if submitted:
+            login_user(uname, pwd)
+
+    if os.getenv("APP_ENV", "development").strip().lower() != "production":
+        st.divider()
+        st.markdown("#### Development Demo Accounts")
+        st.info(
+            "**Employee:** `employee1` / `pass123`\n\n"
+            "**Manager:** `manager1` / `pass123`\n\n"
+            "**Admin:** `admin1` / `pass123`"
+        )
+
 else:
     u = st.session_state.user
     st.success(f"Welcome back, **{u['full_name']}** (`{u['role'].upper()}`). Use the sidebar pages to navigate.")

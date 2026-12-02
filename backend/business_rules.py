@@ -104,6 +104,34 @@ class BusinessRulesEngine:
                 reason="Clarification required: mandatory fields are missing or requested details are absent from source document.",
             )
 
+        # Rule 4: Currency Validation Before INR-Based Policy Calculations
+        primary_currency = (primary.currency or "").strip().upper()
+        verifier_currency = (verifier.currency or "").strip().upper()
+
+        if (
+            primary_currency != "INR"
+            or verifier_currency != "INR"
+            or primary_currency != verifier_currency
+        ):
+            return BusinessDecision(
+                final_status="HUMAN_REVIEW",
+                violations=[
+                    (
+                        "CURRENCY_VALIDATION_FAILED: "
+                        f"Primary model currency='{primary_currency or 'UNKNOWN'}', "
+                        f"Verifier currency='{verifier_currency or 'UNKNOWN'}'. "
+                        "Both models must explicitly confirm INR."
+                    )
+                ],
+                security_flags=security_flags,
+                reason=(
+                    "Human review required because the currency is missing, "
+                    "unsupported, or inconsistent between AI models. "
+                    "Automatic INR-based policy calculations were skipped."
+                ),
+            )
+
+
         # Rule 4: Internal Contradictions & Arithmetic Integrity (Task 2)
         combined_contradictions = sorted(set(primary.internal_contradictions + verifier.internal_contradictions))
         if (

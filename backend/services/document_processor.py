@@ -1,12 +1,17 @@
+
 # backend/services/document_processor.py
+
 import hashlib
 import io
 import re
 from dataclasses import dataclass
 from typing import List
+
 from pypdf import PdfReader
+
 from backend.config import settings
 from backend.services.cost_manager import cost_manager
+
 
 INJECTION_PATTERNS = [
     r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions",
@@ -22,6 +27,7 @@ INJECTION_PATTERNS = [
 @dataclass
 class ProcessedDocument:
     clean_text: str
+    chunks: List[str]
     document_hash: str
     estimated_tokens: int
     was_chunked: bool
@@ -30,6 +36,7 @@ class ProcessedDocument:
 
 
 class DocumentProcessor:
+
     def extract_text_from_pdf(self, file_bytes: bytes) -> str:
         reader = PdfReader(io.BytesIO(file_bytes))
         pages = [page.extract_text() or "" for page in reader.pages]
@@ -37,64 +44,146 @@ class DocumentProcessor:
 
     def detect_prompt_injection(self, text: str) -> List[str]:
         flags = []
+
         for pattern in INJECTION_PATTERNS:
             match = re.search(pattern, text, flags=re.IGNORECASE)
+
             if match:
-                flags.append(f"Matched adversarial pattern: '{match.group(0)}'")
+                flags.append(
+                    f"Matched adversarial pattern: '{match.group(0)}'"
+                )
+
         return flags
 
-    def chunk_long_text(self, text: str, max_tokens: int) -> tuple[str, bool, int]:
-        total_tokens = cost_manager.estimate_tokens(text)
-        if total_tokens <= max_tokens:
-            return text, False, 1
+    def _split_oversized_text(self, text: str, max_tokens: int) -> List[str]:
+        """Split even a single oversized line into token-bounded pieces."""
 
-        # Token-aware line/paragraph chunking with head + tail preservation
-        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if not text:
+            return []
+
+        pieces = []
+        remaining = text
+
+        while remaining:
+            if cost_manager.estimate_tokens(remaining) <= max_tokens:
+                pieces.append(remaining)
+                break
+
+            # Binary search for the largest character prefix within the token limit.
+            low = 1
+            high = len(remaining)
+            best = 0
+
+            while low <= high:
+                mid = (low + high) // 2
+                candidate = remaining[:mid]
+
+                if cost_manager.estimate_tokens(candidate) <= max_tokens:
+                    best = mid
+                    low = mid + 1
+                else:
+                    high = mid - 1
+
+            # Safety fallback to guarantee progress.
+            if best == 0:
+                best = 1
+
+            pieces.append(remaining[:best])
+            remaining = remaining[best:]
+
+        return pieces
+
+    def chunk_long_text(
+        self,
+        text: str,
+        max_tokens: int,
+    ) -> tuple[List[str], bool, int]:
+        """Split text while preserving every character and every chunk."""
+
+        if max_tokens <= 0:
+            raise ValueError("max_tokens must be greater than zero.")
+
+        if not text:
+            return [""], False, 1
+
+        total_tokens = cost_manager.estimate_tokens(text)
+
+        if total_tokens <= max_tokens:
+            return [text], False, 1
+
+        chunk_limit = min(settings.CHUNK_SIZE_TOKENS, max_tokens)
+
+        if chunk_limit <= 0:
+            raise ValueError("Configured chunk size must be greater than zero.")
+
         chunks: List[str] = []
-        current_chunk: List[str] = []
+        current_parts: List[str] = []
         current_tokens = 0
 
-        for line in lines:
-            line_toks = cost_manager.estimate_tokens(line)
-            if current_tokens + line_toks > settings.CHUNK_SIZE_TOKENS and current_chunk:
-                chunks.append("\n".join(current_chunk))
-                current_chunk = [line]
-                current_tokens = line_toks
-            else:
-                current_chunk.append(line)
-                current_tokens += line_toks
+        # Keep line boundaries where possible.
+        for line in text.splitlines(keepends=True):
+            line_tokens = cost_manager.estimate_tokens(line)
 
-        if current_chunk:
-            chunks.append("\n".join(current_chunk))
+            # A single line can itself exceed the chunk limit.
+            if line_tokens > chunk_limit:
+                if current_parts:
+                    chunks.append("".join(current_parts))
+                    current_parts = []
+                    current_tokens = 0
 
-        # Keep first chunk (header/vendor/date) + condensed middle + final chunk (totals/taxes)
-        if len(chunks) <= 2:
-            condensed = "\n\n--- [CHUNK BOUNDARY] ---\n\n".join(chunks)
-        else:
-            condensed = (
-                f"[CHUNK 1/{len(chunks)} - HEADER & LINE ITEMS]\n{chunks[0]}\n\n"
-                f"[... {len(chunks) - 2} INTERMEDIATE CHUNKS CONDENSED FOR CONTEXT BUDGET ...]\n\n"
-                f"[CHUNK {len(chunks)}/{len(chunks)} - SUMMARY & TOTALS]\n{chunks[-1]}"
-            )
+                oversized_parts = self._split_oversized_text(
+                    line,
+                    chunk_limit,
+                )
+                chunks.extend(oversized_parts)
+                continue
 
-        return condensed, True, len(chunks)
+            if current_parts and current_tokens + line_tokens > chunk_limit:
+                chunks.append("".join(current_parts))
+                current_parts = []
+                current_tokens = 0
+
+            current_parts.append(line)
+            current_tokens += line_tokens
+
+        if current_parts:
+            chunks.append("".join(current_parts))
+
+        # Defensive fallback: never discard the original text.
+        if not chunks:
+            chunks = [text]
+
+        return chunks, True, len(chunks)
 
     def process(self, raw_text: str) -> ProcessedDocument:
         normalized = re.sub(r"\r\n?", "\n", raw_text).strip()
-        # Strip null bytes or invisible control chars used to hide prompt injections
-        sanitized = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", normalized)
 
-        doc_hash = hashlib.sha256(sanitized.lower().encode("utf-8")).hexdigest()
-        injection_flags = self.detect_prompt_injection(sanitized)
-        bounded_text, was_chunked, chunk_count = self.chunk_long_text(
-            sanitized, max_tokens=settings.MAX_INPUT_TOKENS
+        # Remove null bytes and invisible control characters.
+        sanitized = re.sub(
+            r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]",
+            "",
+            normalized,
         )
-        est_tokens = cost_manager.estimate_tokens(bounded_text)
+
+        # Hash the complete sanitized document, not individual chunks.
+        doc_hash = hashlib.sha256(
+            sanitized.lower().encode("utf-8")
+        ).hexdigest()
+
+        # Detect injection across the complete original document.
+        injection_flags = self.detect_prompt_injection(sanitized)
+
+        # Preserve all chunks.
+        chunks, was_chunked, chunk_count = self.chunk_long_text(
+            sanitized,
+            max_tokens=settings.MAX_INPUT_TOKENS,
+        )
 
         return ProcessedDocument(
-            clean_text=bounded_text,
+            clean_text=sanitized,
+            chunks=chunks,
             document_hash=doc_hash,
-            estimated_tokens=est_tokens,
+            estimated_tokens=cost_manager.estimate_tokens(sanitized),
             was_chunked=was_chunked,
             chunk_count=chunk_count,
             injection_flags=injection_flags,

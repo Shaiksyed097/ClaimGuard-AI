@@ -1,5 +1,8 @@
+
 # backend/services/model_router.py
+
 from dataclasses import dataclass
+
 from backend.config import settings
 from backend.services.ai_gateway import ai_gateway
 
@@ -15,7 +18,7 @@ class RoutingDecision:
 
 
 class ModelRouter:
-    """Selects primary, verifier, and fallback models based on context size, cost, and availability."""
+    """Selects available primary, verifier, and fallback AI providers."""
 
     PROVIDER_MAP = {
         "gemini": settings.GEMINI_MODEL,
@@ -24,6 +27,20 @@ class ModelRouter:
         "ollama": settings.OLLAMA_MODEL,
     }
 
+    PROVIDER_PRIORITY = [
+        "gemini",
+        "groq",
+        "openrouter",
+        "ollama",
+    ]
+
+    VERIFIER_PRIORITY = [
+        "groq",
+        "openrouter",
+        "gemini",
+        "ollama",
+    ]
+
     def select_models(
         self,
         *,
@@ -31,40 +48,103 @@ class ModelRouter:
         remaining_budget_usd: float,
         forced_primary: str | None = None,
     ) -> RoutingDecision:
-        configured = ai_gateway.available_providers()
+
+        configured = [
+            provider
+            for provider in ai_gateway.available_providers()
+            if provider in self.PROVIDER_MAP
+        ]
+
+        configured = list(dict.fromkeys(configured))
+
         if not configured:
-            configured = ["gemini", "groq", "openrouter"]
+            raise ValueError(
+                "No AI providers are configured. "
+                "Configure at least one provider API key."
+            )
 
-        # Cost-aware routing: switch to lowest-cost open-weight model if remaining budget is tight (< $0.05)
-        low_budget_mode = remaining_budget_usd < 0.05
+        # Validate an explicitly requested provider.
+        if forced_primary:
+            requested = forced_primary.lower().strip()
 
-        if forced_primary and forced_primary.lower() in self.PROVIDER_MAP:
-            primary_prov = forced_primary.lower()
-            rationale = f"Explicit provider override requested: '{primary_prov}'."
-        elif low_budget_mode and "openrouter" in configured:
-            primary_prov = "openrouter"
-            rationale = "Low remaining budget (<$0.05): routed to low-cost open-weight Mistral tier."
-        elif estimated_tokens > 3000 and "gemini" in configured:
-            primary_prov = "gemini"
-            rationale = f"Large input ({estimated_tokens} tokens): routed to Gemini for high-context accuracy."
-        elif "gemini" in configured:
-            primary_prov = "gemini"
-            rationale = "Standard extraction task: routed to Gemini 2.5 Flash primary tier."
+            if requested not in self.PROVIDER_MAP:
+                raise ValueError(
+                    f"Unsupported AI provider: '{requested}'."
+                )
+
+            if requested not in configured:
+                raise ValueError(
+                    f"Requested provider '{requested}' is not configured."
+                )
+
+            primary_prov = requested
+            rationale = (
+                f"Explicit provider override requested: '{primary_prov}'."
+            )
+
         else:
-            primary_prov = configured[0]
-            rationale = f"Defaulted to first configured provider '{primary_prov}'."
+            # Cost-aware routing only uses providers that are configured.
+            low_budget_mode = remaining_budget_usd < 0.05
 
-        # Select an independent second provider for cross-model verification (Phase 8)
-        verifier_candidates = [p for p in ["groq", "openrouter", "gemini", "ollama"] if p != primary_prov and p in configured]
+            if (
+                low_budget_mode
+                and "openrouter" in configured
+            ):
+                primary_prov = "openrouter"
+                rationale = (
+                    "Low remaining budget: selected configured "
+                    "OpenRouter provider."
+                )
+
+            elif (
+                estimated_tokens > 3000
+                and "gemini" in configured
+            ):
+                primary_prov = "gemini"
+                rationale = (
+                    f"Large input ({estimated_tokens} tokens): "
+                    "selected Gemini for high-context processing."
+                )
+
+            elif "gemini" in configured:
+                primary_prov = "gemini"
+                rationale = (
+                    "Standard extraction: selected Gemini primary tier."
+                )
+
+            else:
+                primary_prov = next(
+                    provider
+                    for provider in self.PROVIDER_PRIORITY
+                    if provider in configured
+                )
+
+                rationale = (
+                    f"Selected first available provider '{primary_prov}'."
+                )
+
+        # Select an independent verifier where possible.
+        verifier_candidates = [
+            provider
+            for provider in self.VERIFIER_PRIORITY
+            if provider in configured and provider != primary_prov
+        ]
+
         if verifier_candidates:
             verifier_prov = verifier_candidates[0]
         else:
-            verifier_prov = "groq" if primary_prov != "groq" else "openrouter"
+            # No independent provider is currently available.
+            # Keep a valid model identifier, but make the limitation explicit.
+            verifier_prov = primary_prov
+            rationale += (
+                " Warning: no independent verifier provider is available."
+            )
 
+        # Only configured providers may appear in the fallback chain.
         fallback_chain = [
-            (p, self.PROVIDER_MAP[p])
-            for p in ["gemini", "groq", "openrouter", "ollama"]
-            if p != primary_prov and p in self.PROVIDER_MAP
+            (provider, self.PROVIDER_MAP[provider])
+            for provider in self.PROVIDER_PRIORITY
+            if provider in configured and provider != primary_prov
         ]
 
         return RoutingDecision(

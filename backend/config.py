@@ -1,6 +1,7 @@
 # backend/config.py
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import model_validator
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 PROMPTS_DIR = BASE_DIR / "prompts"
@@ -11,6 +12,17 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
     DATABASE_URL: str = f"sqlite:///{(BASE_DIR / 'claimguard.db').as_posix()}"
     SECRET_KEY: str = "claimguard-dev-secret-key-2026"
+    @model_validator(mode="after")
+    def validate_production_secret(self):
+        if self.ENVIRONMENT.strip().lower() == "production":
+            if (
+                self.SECRET_KEY == "claimguard-dev-secret-key-2026"
+                or len(self.SECRET_KEY) < 32
+            ):
+                raise ValueError(
+                    "Production requires a SECRET_KEY of at least 32 characters."
+                )
+        return self
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 480
 
     # AI Provider Keys & Models
@@ -22,7 +34,7 @@ class Settings(BaseSettings):
 
     OPENAI_COMPAT_API_KEY: str = ""
     OPENAI_COMPAT_BASE_URL: str = "https://openrouter.ai/api/v1"
-    OPENAI_COMPAT_MODEL: str = "mistralai/mistral-small-3.1-24b-instruct:free"
+    OPENAI_COMPAT_MODEL: str = "mistralai/mistral-small-3.1-24b-instruct"
 
     OLLAMA_BASE_URL: str = "http://localhost:11434/v1"
     OLLAMA_MODEL: str = "llama3.2"
